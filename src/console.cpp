@@ -101,7 +101,7 @@ static INT32 console_scroll_velocity = 0; // scroll velocity
 // how many seconds the hud messages lasts on the screen
 // CV_Unsigned can overflow when multiplied by TICRATE later, so let's use a 3-year limit instead
 static CV_PossibleValue_t hudtime_cons_t[] = {{0, "MIN"}, {99999999, "MAX"}, {0, NULL}};
-static consvar_t cons_hudtime = CVAR_INIT ("con_hudtime", "5", CV_SAVE, hudtime_cons_t, NULL);
+static consvar_t cons_hudtime = CVAR_INIT ("con_hudtime", "5", CV_SAVE|CV_ALLOWLUA, hudtime_cons_t, NULL);
 
 // number of lines displayed on the HUD
 static CV_PossibleValue_t hudlines_cons_t[] = {{0, "MIN"}, {100, "MAX"}, {0, NULL}};

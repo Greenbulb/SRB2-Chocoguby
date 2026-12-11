@@ -43,7 +43,7 @@ UINT8 *screens[5];
 // screens[4] = fade screen end, postimage tempoarary buffer
 
 static CV_PossibleValue_t ticrate_cons_t[] = {{0, "No"}, {1, "Full"}, {2, "Compact"}, {0, NULL}};
-consvar_t cv_ticrate = CVAR_INIT ("showfps", "No", CV_SAVE, ticrate_cons_t, NULL);
+consvar_t cv_ticrate = CVAR_INIT ("showfps", "No", CV_SAVE|CV_ALLOWLUA, ticrate_cons_t, NULL);
 
 static void CV_palette_OnChange(void);
 
