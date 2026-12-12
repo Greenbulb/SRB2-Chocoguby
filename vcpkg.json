@@ -53,10 +53,15 @@
         "mpg123",
         "opusfile",
         "pxtone",
-        "timidity"
+        "timidity",
+        "nativemidi",
+        "libadlmidi",
+        "libopnmidi"
       ],
       "version>=": "2.6.0#0"
     },
-    "zlib"
+    "zlib",
+    "libvpx",
+    "libyuv"
   ]
 }
