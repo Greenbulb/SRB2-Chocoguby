@@ -1615,8 +1615,10 @@ INT32 M_GetMovieFrames(void)
 	{
 	case MM_GIF: case MM_APNG:
 		return movieframesrecorded;
+#ifdef SRB2_CONFIG_ENABLE_WEBM_MOVIES
 	case MM_AVRECORDER:
 		return M_AVRecorder_GetFrames();
+#endif
 	default:
 		return 0;
 	}
@@ -1636,8 +1638,10 @@ float M_GetMovieSize(void)
 #else
 		return 0;
 #endif
+#ifdef SRB2_CONFIG_ENABLE_WEBM_MOVIES
 		case MM_AVRECORDER:
 			return M_AVRecorder_GetSize() / kMb;
+#endif
 		default:
 			return 0;
 	}
