@@ -373,7 +373,7 @@ static void I_ReportSignal(int num, int coredumped)
 	//static char msg[] = "oh no! back to reality!\r\n";
 	char sigmsg[512];
 	const char *sigttl = "SRB2 Chocolate "VERSIONSTRING" Error";
-	const char *reportmsg = "\n\nPlease make sure to report this error to the SRB2 Chocolate GitHub page,\nalong with a crash report file (.RPT file or crash-log.txt), in order to have it fixed in the future.";
+	const char *reportmsg = "\n\nPlease make sure to report this error to the SRB2 Chocolate Discord server,\nalong with a crash report file (.RPT file or crash-log.txt), in order to have it fixed in the future.";
 
 	// stop the movie on crash
 	if (moviemode)
@@ -419,7 +419,7 @@ static void I_ReportSignal(int num, int coredumped)
 
 	const SDL_MessageBoxButtonData buttons[] = {
 		{ SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 0,		"OK" },
-		{ 										0, 1,   "GitHub" },
+		{ 										0, 1,   "Discord" },
 	};
 
 	const SDL_MessageBoxData messageboxdata = {
@@ -438,7 +438,7 @@ static void I_ReportSignal(int num, int coredumped)
 
 #if SDL_VERSION_ATLEAST(2,0,14)
 	if (buttonid == 1)
-		SDL_OpenURL(BANPYURA_ISSUES_1 BANPYURA_ISSUES_2);
+		SDL_OpenURL("https://discord.gg/FyPmWWTNCZ");
 #endif
 }
 
