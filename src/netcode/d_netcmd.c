@@ -5093,7 +5093,7 @@ static void Command_Archivetest_f(void)
 
 void Command_Runlua_f(void)
 {
-	if (COM_Argc() < 1)
+	if (COM_Argc() < 2)
 	{
 		return;
 	}
