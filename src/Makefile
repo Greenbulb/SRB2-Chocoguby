@@ -260,7 +260,7 @@ opts+=$(debug_opts)
 
 opts+=$(foreach v,$(passthru_opts),$(if $($(v)),-D$(v)))
 
-CXXFLAGS+=-std=c++17 # force c17 for c++ since most vpss run older ubuntu versions with old compilers
+CXXFLAGS+=-std=c++20
 
 opts+=$(WFLAGS) $(CFLAGS)
 cxxopts:=$(opts) $(CXXFLAGS)
