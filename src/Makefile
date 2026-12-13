@@ -312,7 +312,7 @@ endif
 endif
 endif
 
-LD:=$(CC)
+LD:=$(CXX)
 cc:=$(cc) $(opts)
 cxx:=$(cxx) $(cxxopts)
 ifdef UPX
