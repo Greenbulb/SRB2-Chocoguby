@@ -265,7 +265,7 @@ CXXFLAGS+=-std=c++20
 opts+=$(WFLAGS) $(CFLAGS)
 cxxopts:=$(opts) $(CXXFLAGS)
 opts+=$(CWFLAGS) # warning flags that shouldnt be passed to c++ compiler
-libs+=$(LDFLAGS) -lstdc++ -lpthread
+libs+=$(LDFLAGS) -static-libstdc++ -lpthread
 asflags:=$(ASFLAGS) -x assembler-with-cpp
 
 cc=$(CC)
