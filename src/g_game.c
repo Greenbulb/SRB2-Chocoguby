@@ -34,6 +34,7 @@
 #include "m_misc.h"
 #include "m_menu.h"
 #include "m_argv.h"
+#include "m_easing.h"
 #include "hu_stuff.h"
 #include "st_stuff.h"
 #include "z_zone.h"
@@ -1041,28 +1042,6 @@ INT32 Joy2Axis(joyaxis_e axissel)
 
 #define PlayerJoyAxis(p, ax) ((p) == 1 ? JoyAxis(ax) : Joy2Axis(ax))
 
-// Take a magnitude of two axes, and adjust it to take out the deadzone
-// Will return a value between 0 and JOYAXISRANGE
-static INT32 G_BasicDeadZoneCalculation(INT32 magnitude, fixed_t deadZone)
-{
-	const INT32 jdeadzone = (JOYAXISRANGE * deadZone) / FRACUNIT;
-	INT32 deadzoneAppliedValue = 0;
-	INT32 adjustedMagnitude = abs(magnitude);
-
-	if (jdeadzone >= JOYAXISRANGE && adjustedMagnitude >= JOYAXISRANGE) // If the deadzone and magnitude are both 100%...
-		return JOYAXISRANGE; // ...return 100% input directly, to avoid dividing by 0
-	else if (adjustedMagnitude > jdeadzone) // Otherwise, calculate how much the magnitude exceeds the deadzone
-	{
-		adjustedMagnitude = min(adjustedMagnitude, JOYAXISRANGE);
-
-		adjustedMagnitude -= jdeadzone;
-
-		deadzoneAppliedValue = (adjustedMagnitude * JOYAXISRANGE) / (JOYAXISRANGE - jdeadzone);
-	}
-
-	return deadzoneAppliedValue;
-}
-
 // Get the actual sensible radial value for a joystick axis when accounting for a deadzone
 static void G_HandleAxisDeadZone(UINT8 splitnum, joystickvector2_t *joystickvector)
 {
@@ -1075,27 +1054,22 @@ static void G_HandleAxisDeadZone(UINT8 splitnum, joystickvector2_t *joystickvect
 		deadZone = cv_deadzone2.value;
 	}
 
+	// prevent division by zero
+	deadZone = min(deadZone, FRACUNIT - FRACUNIT / 100);
+
 	// When gamepadstyle is "true" the values are just -1, 0, or 1. This is done in the interface code.
 	if (!gamepadStyle)
 	{
 		// Get the total magnitude of the 2 axes
-		INT32 magnitude = (joystickvector->xaxis * joystickvector->xaxis) + (joystickvector->yaxis * joystickvector->yaxis);
-		INT32 normalisedXAxis;
-		INT32 normalisedYAxis;
-		INT32 normalisedMagnitude;
-		double dMagnitude = sqrt((double)magnitude);
-		magnitude = (INT32)dMagnitude;
-
-		// Get the normalised xy values from the magnitude
-		normalisedXAxis = (joystickvector->xaxis * magnitude) / JOYAXISRANGE;
-		normalisedYAxis = (joystickvector->yaxis * magnitude) / JOYAXISRANGE;
-
+		double magnitude = sqrt(pow(joystickvector->xaxis, 2.f) + pow(joystickvector->yaxis, 2.f)) / (double)JOYAXISRANGE;
+		double angle = atan2(joystickvector->yaxis, joystickvector->xaxis);
 		// Apply the deadzone to the magnitude to give a correct value between 0 and JOYAXISRANGE
-		normalisedMagnitude = G_BasicDeadZoneCalculation(magnitude, deadZone);
+		double normalizedMagnitude = max((magnitude - FixedToDouble(deadZone)) / (1.f - FixedToDouble(deadZone)), 0.f);
+		normalizedMagnitude *= JOYAXISRANGE;
 
 		// Apply the deadzone to the xy axes
-		joystickvector->xaxis = (normalisedXAxis * normalisedMagnitude) / JOYAXISRANGE;
-		joystickvector->yaxis = (normalisedYAxis * normalisedMagnitude) / JOYAXISRANGE;
+		joystickvector->xaxis = cos(angle) * normalizedMagnitude;
+		joystickvector->yaxis = sin(angle) * normalizedMagnitude;
 
 		// Cap the values so they don't go above the correct maximum
 		joystickvector->xaxis = min(joystickvector->xaxis, JOYAXISRANGE);
