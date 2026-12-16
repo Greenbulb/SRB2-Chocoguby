@@ -50,6 +50,7 @@
 #include "m_argv.h"
 #include "m_menu.h"
 #include "m_misc.h"
+#include "m_config.h"
 #include "p_setup.h"
 #include "p_saveg.h"
 #include "r_main.h"

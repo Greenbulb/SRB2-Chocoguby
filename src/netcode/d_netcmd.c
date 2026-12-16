@@ -29,6 +29,7 @@
 #include "../s_sound.h"
 #include "../i_sound.h"
 #include "../m_misc.h"
+#include "../m_config.h"
 #include "../am_map.h"
 #include "../byteptr.h"
 #include "d_netfil.h"
