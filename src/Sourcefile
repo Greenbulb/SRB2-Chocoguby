@@ -28,6 +28,7 @@ m_fixed.c
 m_menu.c
 m_misc.c
 m_config.cpp
+m_iplist.cpp
 m_perfstats.c
 m_random.c
 m_tokenizer.c

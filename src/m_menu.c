@@ -61,6 +61,7 @@
 #include "netcode/client_connection.h"
 #include "m_misc.h"
 #include "m_anigif.h"
+#include "m_iplist.h"
 #include "byteptr.h"
 #include "st_stuff.h"
 #include "i_sound.h"

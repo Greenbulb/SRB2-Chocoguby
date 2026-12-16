@@ -27,6 +27,7 @@
 #include "../doomdef.h"
 #include "../r_local.h"
 #include "../m_misc.h"
+#include "../m_iplist.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>

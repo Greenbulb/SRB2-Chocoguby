@@ -33,6 +33,7 @@
 #include "../z_zone.h"
 #include "../p_local.h"
 #include "../m_misc.h"
+#include "../m_iplist.h"
 #include "../am_map.h"
 #include "../m_random.h"
 #include "mserv.h"
