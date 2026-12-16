@@ -412,7 +412,7 @@ static void I_ReportSignal(int num, int coredumped)
 		strcat(sigmsg, " (core dumped)");
 	}
 
-	I_OutputMsg("%s\n%s", sigttl, sigmsg);
+	I_OutputMsg("%s\n%s\n", sigttl, sigmsg);
 
 	if (M_CheckParm("-dedicated"))
 		return;
