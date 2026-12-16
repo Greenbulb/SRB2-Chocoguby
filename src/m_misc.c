@@ -838,53 +838,32 @@ static void M_CreateScreenShotPalette(void)
 #if NUMSCREENS > 2
 static const char *Newsnapshotfile(const char *pathname, const char *ext)
 {
-	static char freename[13] = "srb2XXXX.ext";
-	int i = 5000; // start in the middle: num screenshots divided by 2
-	int add = i; // how much to add or subtract if wrong; gets divided by 2 each time
-	int result; // -1 = guess too high, 0 = correct, 1 = guess too low
+	static char freename[128] = "";
+	int i = 0;
+	int len = 0;
 
-	// find a file name to save it to
-	strcpy(freename+9,ext);
+	char timename[48];
+	time_t timer;
+	struct tm *tm_info;
 
-	for (;;)
-	{
-		freename[4] = (char)('0' + (char)(i/1000));
-		freename[5] = (char)('0' + (char)((i/100)%10));
-		freename[6] = (char)('0' + (char)((i/10)%10));
-		freename[7] = (char)('0' + (char)(i%10));
+	// get the time
+	timer = time(NULL);
+	tm_info = localtime(&timer);
 
-		if (FIL_WriteFileOK(va(pandf,pathname,freename))) // access succeeds
-			result = 1; // too low
-		else // access fails: equal or too high
-		{
-			if (!i)
-				break; // not too high, so it must be equal! YAY!
+	if (!strftime(timename, 48, "%m-%d-%Y %H-%M-%S", tm_info))
+		return NULL;
 
-			freename[4] = (char)('0' + (char)((i-1)/1000));
-			freename[5] = (char)('0' + (char)(((i-1)/100)%10));
-			freename[6] = (char)('0' + (char)(((i-1)/10)%10));
-			freename[7] = (char)('0' + (char)((i-1)%10));
-			if (!FIL_WriteFileOK(va(pandf,pathname,freename))) // access fails
-				result = -1; // too high
-			else
-				break; // not too high, so equal, YAY!
-		}
+	strcpy(freename, "srb2-");
+	strcat(freename, timename);
 
-		add /= 2;
+	// check for duplicates
+	len = strlen(freename);
 
-		if (!add) // don't get stuck at 5 due to truncation!
-			add = 1;
+	while (FIL_WriteFileOK(va("%s" PATHSEP "%s.%s", pathname, freename, ext)) && i <= 999)
+		strcpy(freename + len, va(" (%d)", ++i));
 
-		i += add * result;
-
-		if (i < 0 || i > 9999)
-			return NULL;
-	}
-
-	freename[4] = (char)('0' + (char)(i/1000));
-	freename[5] = (char)('0' + (char)((i/100)%10));
-	freename[6] = (char)('0' + (char)((i/10)%10));
-	freename[7] = (char)('0' + (char)(i%10));
+	strcat(freename, ".");
+	strcat(freename, ext);
 
 	return freename;
 }
