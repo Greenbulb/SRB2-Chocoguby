@@ -16,20 +16,22 @@
 // The file where we'll save the last IPs we joined
 #define IPLOGFILE "savedips.txt"
 #define IPLOGFILESEP "\x90"
+#define IPLOGFILESEP_CHAR '\x90'
 #define NUMLOGIP 11
 #define MAX_LOGIP 255
-
-// Array where we'll store addresses to display for last servers joined
-// {address, servame}
-extern char joinedIPlist[NUMLOGIP][3][MAX_LOGIP];
 
 // Keep the address we're joining in mind until we've finished joining.
 // Since we don't wanna add an IP address we aren't even sure worked out.
 extern char joinedIP[MAX_LOGIP];
-// Attempting to rejoin a server from the rejoin menu
 
-void M_InitJoinedIPArray(void);
 void M_AddToJoinedIPs(char *address, char *date, char *servname);
-boolean M_RemoveJoinedIP(UINT8 index);
+boolean M_RemoveJoinedIP(UINT32 index);
+
+const char *M_GetSavedIP_Name(UINT32 index);
+const char *M_GetSavedIP_Date(UINT32 index);
+const char *M_GetSavedIP_Address(UINT32 index);
+
+UINT32 M_GetSavedIPs_TotalLength(void);
+
 void M_SaveJoinedIPs(void);
 void M_LoadJoinedIPs(void);

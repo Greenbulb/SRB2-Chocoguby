@@ -426,7 +426,7 @@ void Command_connect(void)
 		// quickly reconnect to the last joined server
 		if (!stricmp(COM_Argv(1), "last"))
 		{
-			COM_BufAddText(va("connect %s\n", joinedIPlist[0][0]));
+			COM_BufAddText(va("connect %s\n", M_GetSavedIP_Address(0)));
 			return;
 		}
 

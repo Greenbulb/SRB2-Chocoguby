@@ -185,6 +185,10 @@ boolean takescreenshot = false; // Take a screenshot this tic
 moviemode_t moviemode = MM_OFF;
 static INT32 movieframesrecorded = 0;
 
+//
+// DEFAULTS
+//
+
 /** Returns the map number for a map identified by the last two characters in
   * its name.
   *

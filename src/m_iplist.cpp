@@ -11,10 +11,6 @@
 /// \file  m_iplist.cpp
 /// \brief joined ip list saving/loading
 
-//
-// DEFAULTS
-//
-
 extern "C"
 {
 #include "m_iplist.h"
@@ -24,121 +20,125 @@ extern "C"
 #include "d_main.h"
 }
 
+#include <string>
+#include <vector>
+#include <fstream>
+#include <sstream>
 
-char joinedIPlist[NUMLOGIP][3][MAX_LOGIP];
+struct ip_listing_t
+{
+	std::string server_name;
+	std::string address;
+	std::string join_date;
+};
+
+
 char joinedIP[MAX_LOGIP];
 
-// This initializes the above array to have NULL everywhere it should.
-void M_InitJoinedIPArray(void)
-{
-	for (UINT8 index = 0; index < NUMLOGIP; index++)
-		joinedIPlist[index][0][0] = joinedIPlist[index][1][0] = joinedIPlist[index][2][0] = '\0';
-}
+static std::vector<ip_listing_t> ip_list = {};
 
 // This adds an entry to the above array
 void M_AddToJoinedIPs(char *address, char *date, char *servname)
 {
-	UINT8 index = 0;
-	if ((stricmp(address, "localhost") == 0) || (stricmp(address, "self") == 0))
+	if (stricmp(address, "self") == 0)
 		return;
 
-	for (index = 0; index < (NUMLOGIP - 1); index++)
+	if ((INT32)ip_list.size() > NUMLOGIP + 1)
 	{
-		if (strcmp(joinedIPlist[index][0], address) == 0)
-			break;
+		ip_list.erase(ip_list.end());
 	}
-
-	CONS_Printf("Adding %s (%s) to list of joined servers - %s\n", servname, address, date);
 
 	// Start by moving every IP up 1 slot (dropping the last IP in the table)
-	for (; index; index--)
-	{
-		strlcpy(joinedIPlist[index][0], joinedIPlist[index - 1][0], MAX_LOGIP);
-		strlcpy(joinedIPlist[index][1], joinedIPlist[index - 1][1], MAX_LOGIP);
-		strlcpy(joinedIPlist[index][2], joinedIPlist[index - 1][2], MAX_LOGIP);
-	}
-
 	// and add the new IP at the start of the table!
-	strlcpy(joinedIPlist[0][0], address, MAX_LOGIP);
-	strlcpy(joinedIPlist[0][1], date, MAX_LOGIP);
-	strlcpy(joinedIPlist[0][2], servname, MAX_LOGIP);
+	ip_list.emplace(ip_list.begin(), ip_listing_t {
+		.server_name = servname,
+		.address = address,
+		.join_date = date,
+	});
+
+	CONS_Printf("Added %s (%s) to joined server list\n", servname, address);
+
 	M_SaveJoinedIPs();
 }
 
-boolean M_RemoveJoinedIP(UINT8 index)
+boolean M_RemoveJoinedIP(UINT32 index)
 {
-	// Nothing in this slot
-	if (!(joinedIPlist[index][0][0] && joinedIPlist[index][1][0]))
-	{
-		return false;
-	}
+	ip_list.erase(std::next(ip_list.begin(), index));
 
-	joinedIPlist[index][0][0] = joinedIPlist[index][1][0] = '\0';
 	M_SaveJoinedIPs();
+
 	return true;
+}
+
+const char *M_GetSavedIP_Name(UINT32 index)
+{
+	return ip_list[index].server_name.c_str();
+}
+
+const char *M_GetSavedIP_Date(UINT32 index)
+{
+	return ip_list[index].join_date.c_str();
+}
+
+const char *M_GetSavedIP_Address(UINT32 index)
+{
+	return ip_list[index].address.c_str();
+}
+
+UINT32 M_GetSavedIPs_TotalLength(void)
+{
+	return ip_list.size();
 }
 
 
 void M_SaveJoinedIPs(void)
 {
-	FILE *file = NULL;
-	UINT8 index;
 	const char *filepath = va("%s" PATHSEP "%s", srb2home, IPLOGFILE);
-	file = fopen(filepath, "w");
+	FILE *file = fopen(filepath, "w");
+
 	if (!file)
 	{
-		CONS_Alert(CONS_WARNING, "Could not save recent IP list into %s\n", IPLOGFILE);
+		CONS_Alert(CONS_WARNING, "Could not open IP list file " IPLOGFILE "\n");
+
 		return;
 	}
 
-	for (index = 0; index < NUMLOGIP; index++)
+	for (ip_listing_t ip_listing : ip_list)
 	{
-		if (*joinedIPlist[index][0])
-		{
-			fprintf(file, "%s%s%s%s%s\n", joinedIPlist[index][0], IPLOGFILESEP, joinedIPlist[index][1], IPLOGFILESEP, joinedIPlist[index][2]);
-		}
+		fprintf(file, "%s" IPLOGFILESEP "%s" IPLOGFILESEP "%s\n", ip_listing.address.c_str(), ip_listing.join_date.c_str(), ip_listing.server_name.c_str());
 	}
+
 	fclose(file);
 }
 
+// romoney5: inspired by https://stackoverflow.com/questions/3910326/c-read-file-line-by-line-then-split-each-line-using-the-delimiter
 void M_LoadJoinedIPs(void)
 {
-	FILE *file = NULL;
 	UINT8 index = 0;
 	char *filepath;
-	char *string;
-	char buffer[2 * (MAX_LOGIP + 1)];
-	filepath = va("%s" PATHSEP "%s", srb2home, IPLOGFILE);
-	file = fopen(filepath, "r");
-	if (file == NULL)
-		return;
+	filepath = va("%s" PATHSEP IPLOGFILE, srb2home);
+	
+	std::ifstream file(filepath);
+	std::string line;
 
-	for (index = 0; fgets(buffer, (int)sizeof(buffer), file); index++)
+	ip_list.clear();
+
+	while (std::getline(file, line))
 	{
-		if (index >= NUMLOGIP)
-			break;
+		std::stringstream stream(line);
 
-		if (!*buffer || (*buffer == '\n'))
-			break;
+		std::string address, join_date, server_name;
 
-		for (size_t sub = 0; sub < sizeof(buffer); sub++)
-		{
-			if (buffer[sub] == '\n')
-			{
-				buffer[sub] = '\0';
-				break;
-			}
-		}
+		std::getline(stream, address, IPLOGFILESEP_CHAR);
+		std::getline(stream, join_date, IPLOGFILESEP_CHAR);
+		std::getline(stream, server_name, IPLOGFILESEP_CHAR);
 
-		string = strtok(buffer, IPLOGFILESEP);
-		strlcpy(joinedIPlist[index][0], string, MAX_LOGIP);
-		string = strtok(NULL, IPLOGFILESEP);
-		if (string)
-			strlcpy(joinedIPlist[index][1], string, MAX_LOGIP);
-
-		string = strtok(NULL, IPLOGFILESEP);
-		if (string)
-			strlcpy(joinedIPlist[index][2], string, MAX_LOGIP);
+		ip_list.push_back(ip_listing_t {
+			.server_name = server_name,
+			.address = address,
+			.join_date = join_date,
+		});
 	}
-	fclose(file);
+
+	file.close();
 }
