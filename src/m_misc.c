@@ -1349,6 +1349,7 @@ static inline moviemode_t M_StartMovieGIF(const char *pathname)
 static inline moviemode_t M_StartMovieAVRecorder(const char *pathname)
 {
 #ifndef SRB2_CONFIG_ENABLE_WEBM_MOVIES
+	(void)pathname;
 	return MM_OFF;
 #else
 	const char *ext = M_AVRecorder_GetFileExtension();
