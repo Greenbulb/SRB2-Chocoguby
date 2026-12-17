@@ -479,7 +479,7 @@ void CON_Init(void)
 		con_started = true;
 		con_startup = false;
 		con_refresh = false; // disable explicit screen refresh
-		consoletoggle = true;
+		console_on = true;
 
 		Unlock_state();
 	}
@@ -579,7 +579,7 @@ boolean CON_Responder(event_t *ev)
 		}
 	}
 
-	if (ev->type == ev_text && key >= FONTSTART)
+	if ((ev->type == ev_text || ev->type == ev_console) && key >= FONTSTART)
 	{
 		if (!consoletoggle && console_on)
 		{
