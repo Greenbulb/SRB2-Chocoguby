@@ -1408,6 +1408,8 @@ void I_FinishUpdate(void)
 	))
 		SCR_DisplayLocalPing();
 
+	ST_MovieInfoDrawer();
+
 	if (rendermode == render_soft && screens[0])
 	{
 		if (!bufSurface) // Double-check
