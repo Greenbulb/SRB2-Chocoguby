@@ -390,11 +390,11 @@ char *refreshdirname = NULL;
 // skip those folders, they will not have any addons
 static const char *exclude_paths[] = {
 	"logs",
+	"luafiles",
+	"replay",
 	"models",
 	"movies",
 	"screenshots",
-	"luafiles",
-	"replay",
 	"sf2",
 	NULL
 };
@@ -410,13 +410,11 @@ filestatus_t filesearch(char *filename, const char *startpath, const UINT8 *want
 	int found = 0;
 	char *searchname;
 	int depthleft = maxsearchdepth;
-	char searchpath[MAXFILEPATH];
-	size_t *searchpathindex = NULL;
+	char searchpath[1024];
+	size_t *searchpathindex;
 
 	dirhandle = (DIR**)malloc(maxsearchdepth * sizeof(DIR*));
 	searchpathindex = (size_t *)malloc(maxsearchdepth * sizeof(size_t));
-	if (!searchpathindex)
-		I_Error("out of memory while searching for file %s\n", filename);
 
 	strcpy(searchpath, startpath);
 	searchpathindex[--depthleft] = strlen(searchpath) + 1;
@@ -442,7 +440,7 @@ filestatus_t filesearch(char *filename, const char *startpath, const UINT8 *want
 
 	while ((!found) && (depthleft < maxsearchdepth))
 	{
-		searchpath[searchpathindex[depthleft]] = 0;
+		searchpath[searchpathindex[depthleft]]=0;
 		dent = readdir(dirhandle[depthleft]);
 
 		if (!dent)
@@ -451,17 +449,14 @@ filestatus_t filesearch(char *filename, const char *startpath, const UINT8 *want
 			continue;
 		}
 
-		if (dent->d_name[0]=='.' &&
-		(dent->d_name[1]=='\0' ||
-			(dent->d_name[1]=='.' &&
-				dent->d_name[2]=='\0')))
+		if (isuptree(dent->d_name))
 		{
 			// we don't want to scan uptree
 			continue;
 		}
 
 		// okay, now we actually want searchpath to incorporate d_name
-		strcpy(&searchpath[searchpathindex[depthleft]], dent->d_name);
+		strcpy(&searchpath[searchpathindex[depthleft]],dent->d_name);
 
 #if defined(__linux__) || defined(__FreeBSD__) || defined(__OpenBSD__)
 		if (dent->d_type == DT_UNKNOWN || dent->d_type == DT_LNK)
@@ -499,21 +494,20 @@ filestatus_t filesearch(char *filename, const char *startpath, const UINT8 *want
 
 				for (; *path != NULL; path++)
 				{
-					if (fasticmp(*path, dent->d_name))
+					if (strcasecmp(*path, dent->d_name) == 0)
 					{
 						skipfolder = true;
 						break;
 					}
 				}
 
-				// This folder is excluded
 				if (skipfolder)
 				{
 					continue;
 				}
 			}
 
-			if (!fasticmp(".git", dent->d_name) // sanity if you're weird like me
+			if (strcasecmp(".git", dent->d_name) // sanity if you're weird like me
 				&& (dirhandle[depthleft-1] = opendir(searchpath)) != NULL)
 			{
 				// Got read permissions!
@@ -528,7 +522,7 @@ filestatus_t filesearch(char *filename, const char *startpath, const UINT8 *want
 
 		// I am a file!
 
-		if (!fasticmp(searchname, dent->d_name))
+		if (strcasecmp(searchname, dent->d_name))
 			continue; // Not what we're looking for!
 
 		switch (checkfilemd5(searchpath, wantedmd5sum))
@@ -572,9 +566,6 @@ INT32 pathisdirectory(const char *path)
 
 	if (stat(path, &fsstat) < 0)
 	{
-#ifndef AVOID_ERRNO
-		direrror = errno;
-#endif
 		return -1;
 	}
 	else if (S_ISDIR(fsstat.st_mode))
@@ -589,10 +580,11 @@ INT32 pathisdirectory(const char *path)
 		return -1;
 	}
 	else if (fileattr & FILE_ATTRIBUTE_DIRECTORY)
-	{	
+	{
 		return 1;
 	}
 #endif
+
 	return 0;
 }
 
@@ -1168,7 +1160,7 @@ boolean preparefilemenu(boolean samedepth)
 		strcpy(&menupath[menupathindex[menudepthleft]],dent->d_name);
 
 #ifndef _WIN32
-		if (stat(menupath,&fsstat) < 0) // do we want to follow symlinks? if not: change it to lstat
+		if (stat(menupath, &fsstat) < 0)
 #else
 		// if we wanna follow symlinks we can check with FILE_ATTRIBUTE_REPARSE_POINT
 		DWORD fileattr = GetFileAttributes(menupath);
@@ -1188,8 +1180,11 @@ boolean preparefilemenu(boolean samedepth)
 					size_t len = strlen(dent->d_name)+1;
 					UINT8 ext;
 					for (ext = 0; ext < NUM_EXT_TABLE; ext++)
-						if (!strcasecmp(exttable[ext]+1, dent->d_name+len-(exttable[ext][0]))) break; // extension comparison
-					if (ext == NUM_EXT_TABLE) continue; // not an addfile-able (or exec-able) file
+						if (!strcasecmp(exttable[ext]+1, dent->d_name+len-(exttable[ext][0])))
+							break; // extension comparison
+
+					if (ext == NUM_EXT_TABLE)
+						continue; // not an addfile-able (or exec-able) file
 				}
 			}
 			else // directory
@@ -1239,11 +1234,11 @@ boolean preparefilemenu(boolean samedepth)
 		strcpy(&menupath[menupathindex[menudepthleft]],dent->d_name);
 
 #ifndef _WIN32
-		if (stat(menupath,&fsstat) < 0) // do we want to follow symlinks? if not: change it to lstat
+		if (stat(menupath, &fsstat) < 0)
 #else
 		// if we wanna follow symlinks we can check with FILE_ATTRIBUTE_REPARSE_POINT
 		DWORD fileattr = GetFileAttributes(menupath);
-		if (fileattr == INVALID_FILE_ATTRIBUTES)	
+		if (fileattr == INVALID_FILE_ATTRIBUTES)
 #endif
 			; // was the file (re)moved? can't stat it
 		else // is a file or directory
@@ -1259,44 +1254,49 @@ boolean preparefilemenu(boolean samedepth)
 			if (!(fileattr & FILE_ATTRIBUTE_DIRECTORY))
 #endif
 			{
-				if (!((numfolders+pos) < sizecoredirmenu)) continue; // crash prevention
-				for (; ext < NUM_EXT_TABLE; ext++)
-					if (!strcasecmp(exttable[ext]+1, dent->d_name+len-(exttable[ext][0]))) break; // extension comparison
-				if (ext == NUM_EXT_TABLE && !cv_addons_showall.value) continue; // not an addfile-able (or exec-able) file
-				ext += EXT_START; // moving to be appropriate position
+				if (!((numfolders+pos) < sizecoredirmenu))
+					continue; // crash prevention
 
-				if (ext >= EXT_LOADSTART)
 				{
-					size_t i;
+					for (; ext < NUM_EXT_TABLE; ext++)
+						if (!strcasecmp(exttable[ext] + 1, dent->d_name + len - (exttable[ext][0])))
+							break; // extension comparison
 
-					if (filenamebuf == NULL)
-						filenamebuf = calloc(numwadfiles, sizeof(char) * MAX_WADPATH);
+					if (ext == NUM_EXT_TABLE && !cv_addons_showall.value)
+						continue; // not an addfile-able (or exec-able) file
 
-					for (i = 0; i < numwadfiles; i++)
+					ext += EXT_START; // moving to be appropriate position
+
+					if (ext >= EXT_LOADSTART)
 					{
-						if (!filenamebuf[i][0])
+						size_t i;
+						for (i = 0; i < numwadfiles; i++)
 						{
-							strncpy(filenamebuf[i], wadfiles[i]->filename, MAX_WADPATH-1);
-							filenamebuf[i][MAX_WADPATH - 1] = '\0';
-							nameonly(filenamebuf[i]);
+							if (!filenamebuf[i][0])
+							{
+								strncpy(filenamebuf[i], wadfiles[i]->filename, MAX_WADPATH - 1);
+								filenamebuf[i][MAX_WADPATH - 1] = '\0';
+								nameonly(filenamebuf[i]);
+							}
+
+							if (strcmp(dent->d_name, filenamebuf[i]))
+								continue;
+
+							if (cv_addons_md5.value && !checkfilemd5(menupath, wadfiles[i]->md5sum))
+								continue;
+
+							ext |= EXT_LOADED;
 						}
-
-						if (strcmp(dent->d_name, filenamebuf[i]))
-							continue;
-						if (cv_addons_md5.value && !checkfilemd5(menupath, wadfiles[i]->md5sum))
-							continue;
-
-						ext |= EXT_LOADED;
 					}
-				}
-				else if (ext == EXT_TXT)
-				{
-					if (!strncmp(dent->d_name, "log-", 4) || !strcmp(dent->d_name, "errorlog.txt"))
+					else if (ext == EXT_TXT)
+					{
+						if (!strncmp(dent->d_name, "log-", 4) || !strcmp(dent->d_name, "errorlog.txt"))
+							ext |= EXT_LOADED;
+					}
+
+					if (!strcmp(dent->d_name, configfile))
 						ext |= EXT_LOADED;
 				}
-
-				if (!strcmp(dent->d_name, configfile))
-					ext |= EXT_LOADED;
 
 				folder = 0;
 			}
@@ -1308,9 +1308,11 @@ boolean preparefilemenu(boolean samedepth)
 
 			if (!(temp = Z_Malloc((len+DIR_STRING+folder) * sizeof (char), PU_STATIC, NULL)))
 				I_Error("preparefilemenu(): could not create file entry.");
+
 			temp[DIR_TYPE] = ext;
 			temp[DIR_LEN] = (UINT8)(len);
 			strlcpy(temp+DIR_STRING, dent->d_name, len);
+
 			if (folder)
 			{
 				strcpy(temp+len, PATHSEP);
