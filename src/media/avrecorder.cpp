@@ -187,7 +187,7 @@ float AVRecorder::duration() const
 
 int32_t AVRecorder::get_downscale() const
 {
-	return vid.height / impl_->video_encoder_->height();
+	return max(vid.height / impl_->video_encoder_->height(), 1);
 }
 
 AVRecorder::AVRecorder(const Config config) : impl_(std::make_unique<Impl>(config))

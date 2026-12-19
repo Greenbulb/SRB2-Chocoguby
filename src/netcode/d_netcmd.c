@@ -29,6 +29,7 @@
 #include "../s_sound.h"
 #include "../i_sound.h"
 #include "../m_misc.h"
+#include "../m_config.h"
 #include "../am_map.h"
 #include "../byteptr.h"
 #include "d_netfil.h"
@@ -58,6 +59,7 @@
 #endif
 
 #include <time.h>
+#include <signal.h>
 
 #ifdef NETGAME_DEVMODE
 #define CV_RESTRICT CV_NETVAR
@@ -128,6 +130,7 @@ static void Command_Stopdemo_f(void);
 static void Command_StartMovie_f(void);
 static void Command_StopMovie_f(void);
 static void Command_SaveAddons_f(void);
+static void Command_Raise_f(void);
 static void Command_Freeslots_f(void);
 static void Command_Map_f(void);
 static void Command_ResetCamera_f(void);
@@ -740,6 +743,7 @@ void D_RegisterClientCommands(void)
 
 	// romoney5
 	COM_AddCommand("saveaddons", Command_SaveAddons_f, COM_CLIENT);
+	COM_AddCommand("raise", Command_Raise_f, COM_CLIENT);
 	COM_AddCommand("freeslots", Command_Freeslots_f, COM_CLIENT);
 
 	CV_RegisterVar(&cv_screenshot_option);
@@ -1811,6 +1815,25 @@ static void Command_SaveAddons_f(void)
 	fclose(file);
 
 	CONS_Printf("Saved addon list (%d addons) to %s\n", savedaddons, filename);
+}
+
+// debug command that raises a signal
+// this is for testing signal handler messages
+static void Command_Raise_f(void)
+{
+	// Guys, run"quit smoking" in console!
+	if (netgame || COM_Argc() < 2)
+	{
+		CONS_Printf("Debugging command that raises a signal (crashes your game).\n");
+		CONS_Printf("For safety purposes, this is only usable in singleplayer.\n");
+
+		return;
+	}
+
+	if (COM_Argc() >= 2)
+	{
+		raise(atoi(COM_Argv(1)));
+	}
 }
 
 // romoney5: print the amount of freeslots from lua and soc
@@ -5072,7 +5095,7 @@ static void Command_Archivetest_f(void)
 
 void Command_Runlua_f(void)
 {
-	if (COM_Argc() < 1)
+	if (COM_Argc() < 2)
 	{
 		return;
 	}

@@ -17,15 +17,17 @@ jobs:
         shell: bash
         run: |
             # apt_toolchain
-            echo -e "\e[0Ksection_start:`date +%s`:apt_toolchain[collapsed=true]\r\e[0KInstalling toolchain packages"
+            echo -e "Installing toolchain packages"
             sudo apt-get install mingw-w64
-            # apt_toolchain
-            echo -e "\e[0Ksection_end:`date +%s`:apt_toolchain\r\e[0K"
             # make
-            echo -e "\e[0Ksection_start:`date +%s`:make[collapsed=false]\r\e[0KCompiling SRB2"
-            make --directory=src --keep-going MINGW64=1 SDL=1 || make --directory=src --keep-going MINGW64=1 SDL=1
+            echo -e "Compiling SRB2"
+            make --directory=src --keep-going MINGW64=1 SDL=1
+            echo -e "Copying DLLs"
+            # cp $(CXX -print-file-name=libstdc++-6.dll) ./bin/
+            cp $(CXX -print-file-name=libgcc_s_seh-1.dll) ./bin/
+            # cp $(CXX -print-file-name=libwinpthread-1.dll) ./bin/
             # make
-            echo -e "\e[0Ksection_end:`date +%s`:make\r\e[0K"
+            echo -e "0K"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ github.event.repository.name }}-${{ github.sha }}-Win64-makefile

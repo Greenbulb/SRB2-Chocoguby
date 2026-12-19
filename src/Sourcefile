@@ -27,6 +27,8 @@ m_easing.c
 m_fixed.c
 m_menu.c
 m_misc.c
+m_config.cpp
+m_iplist.cpp
 m_perfstats.c
 m_random.c
 m_tokenizer.c
@@ -96,6 +98,7 @@ lua_polyobjlib.c
 lua_blockmaplib.c
 lua_hudlib.c
 lua_hudlib_drawlist.c
+lua_profile.cpp
 lua_inputlib.c
 lua_colorlib.c
 lua_banpyura.c

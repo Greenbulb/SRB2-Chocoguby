@@ -61,6 +61,7 @@
 #include "netcode/client_connection.h"
 #include "m_misc.h"
 #include "m_anigif.h"
+#include "m_iplist.h"
 #include "byteptr.h"
 #include "st_stuff.h"
 #include "i_sound.h"
@@ -11289,11 +11290,12 @@ static void M_RejoinConnect(INT32 choice)
 	// do not call menuexitfunc
 	M_ClearMenus(false);
 
-	UINT8 index = choice - 2;
-	if (!(joinedIPlist[index][0][0]))
+	UINT32 index = choice - 2;
+
+	if (index >= M_GetSavedIPs_TotalLength())
 		return;
 
-	COM_BufAddText(va("connect %s\n", joinedIPlist[index][0]));
+	COM_BufAddText(va("connect %s\n", M_GetSavedIP_Address(index)));
 }
 
 static void M_Refresh(INT32 choice)
@@ -11321,8 +11323,6 @@ static void M_RefreshRejoins(INT32 choice)
 {
 	(void)choice;
 
-	// Clear joinedIPlist
-	M_InitJoinedIPArray();
 	M_LoadJoinedIPs();
 }
 
@@ -11395,49 +11395,21 @@ static void M_DrawRoomMenu(void)
 
 static void M_DrawRejoinMenu(void)
 {
-	UINT16 i;
 	INT32 x = currentMenu->x;
 	INT32 y = currentMenu->y;
-	UINT8 index;
-	char string_ip[MAX_LOGIP] = "\0";
-	char string_date[MAX_LOGIP] = "\0";
-	char string_name[MAX_LOGIP] = "\0";
 
-	for (i = 2; i < NUMLOGIP + 2; i++)
+	for (UINT32 i = 2; i < NUMLOGIP + 2; i++)
 		MP_RejoinMenu[i].status = IT_STRING | IT_SPACE;
 
 	// now, iterate through our saved IPs
-	for (index = 0; index < NUMLOGIP; index++)
+	for (UINT32 index = 0; index < M_GetSavedIPs_TotalLength(); index++)
 	{
-		boolean namepassed = false;
-		INT32 highlight = (itemOn == index + 2 ? MENUCOLOR : 0);
+		INT32 highlight = (itemOn == (INT32)index + 2 ? MENUCOLOR : 0);
 		y = currentMenu->y + 24 + (index * SERVERLINEHEIGHT);
 
-		if (strlen(joinedIPlist[index][2]) > 0)
-		{
-			strlcpy(string_name, joinedIPlist[index][2], MAX_LOGIP);
-		}
-
-		if (strlen(joinedIPlist[index][1]) > 0)
-		{
-			strlcpy(string_date, joinedIPlist[index][1], MAX_LOGIP);
-		}
-
-		if (strlen(joinedIPlist[index][0]) > 0)
-		{
-			if (strlen(string_name) <= 0)
-				strlcpy(string_name, joinedIPlist[index][0], MAX_LOGIP);
-
-			strlcpy(string_ip, joinedIPlist[index][0], MAX_LOGIP);
-		}
-		else if (!namepassed)
-		{
-			continue;
-		}
-
-		V_DrawString(x, y, MENUCAPS|highlight, string_name);
-		V_DrawSmallString(x, y + 8, MENUCAPS|highlight, string_ip);
-		V_DrawRightAlignedSmallString(BASEVIDWIDTH - x, y + 8, MENUCAPS|highlight, string_date);
+		V_DrawString(x, y, MENUCAPS|highlight, M_GetSavedIP_Name(index));
+		V_DrawSmallString(x, y + 8, MENUCAPS|highlight, M_GetSavedIP_Address(index));
+		V_DrawRightAlignedSmallString(BASEVIDWIDTH - x, y + 8, MENUCAPS|highlight, M_GetSavedIP_Date(index));
 		
 		MP_RejoinMenu[index + 2].status = IT_STRING | IT_CALL;
 	}

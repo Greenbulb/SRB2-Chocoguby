@@ -25,6 +25,7 @@
 #include "../keys.h"
 #include "../m_menu.h"
 #include "../m_misc.h"
+#include "../m_iplist.h"
 #include "../r_main.h"
 #include "../snake.h"
 #include "../s_sound.h"

@@ -50,6 +50,8 @@
 #include "m_argv.h"
 #include "m_menu.h"
 #include "m_misc.h"
+#include "m_config.h"
+#include "m_iplist.h"
 #include "p_setup.h"
 #include "p_saveg.h"
 #include "r_main.h"
@@ -601,8 +603,6 @@ static void D_Display(void)
 	// focus lost moved to M_Drawer
 
 	CON_Drawer();
-
-	ST_MovieInfoDrawer();
 
 	PS_STOP_TIMING(ps_uitime);
 
@@ -1354,9 +1354,6 @@ void D_SRB2Main(void)
 	// default savegame
 	strcpy(savegamename, SAVEGAMENAME"%u.ssg");
 	strcpy(liveeventbackup, "live"SAVEGAMENAME".bkp"); // intentionally not ending with .ssg
-
-	// Init the joined IP table for quick rejoining of past games.
-	M_InitJoinedIPArray();
 
 	{
 		const char *userhome = D_Home(); //Alam: path to home

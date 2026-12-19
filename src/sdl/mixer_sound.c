@@ -269,6 +269,7 @@ static const char* get_zlib_error(int zErr)
 /// Audio System
 /// ------------------------
 
+#ifdef SRB2_CONFIG_ENABLE_WEBM_MOVIES
 // Lactozilla: The native MIDI output is not affected by the postmix processor
 // (at least not on Windows) because the synth output isn't coming from SRB2.
 static void mix_audioencoder(int channel, void *stream, int len, void *udata)
@@ -277,6 +278,7 @@ static void mix_audioencoder(int channel, void *stream, int len, void *udata)
 	(void)udata;
 	M_AVRecorder_RecordAudio((INT16 *)stream, len);
 }
+#endif
 
 void I_StartupSound(void)
 {
@@ -344,8 +346,10 @@ void I_StartupSound(void)
 	songpaused = false;
 	Mix_AllocateChannels(256);
 
-	// romoney5: feeds data into the audio encoder
+#ifdef SRB2_CONFIG_ENABLE_WEBM_MOVIES
+	// romoney5: feeds data into avrecorder's audio encoder
 	Mix_RegisterEffect(MIX_CHANNEL_POST, mix_audioencoder, NULL, NULL);
+#endif
 }
 
 void I_ShutdownSound(void)

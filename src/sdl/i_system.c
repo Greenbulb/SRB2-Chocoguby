@@ -202,6 +202,8 @@ static char returnWadPath[256];
 
 #include "../doomdef.h"
 #include "../m_misc.h"
+#include "../m_config.h"
+#include "../m_iplist.h"
 #include "../i_time.h"
 #include "../i_video.h"
 #include "../i_sound.h"
@@ -371,10 +373,9 @@ static void write_backtrace(INT32 signal)
 static void I_ReportSignal(int num, int coredumped)
 {
 	//static char msg[] = "oh no! back to reality!\r\n";
-	const char *sigmsg, *signame;
-	char ttl[128];
-	char sigttl[512] = "Process killed by signal: ";
-	const char *reportmsg = "\n\nTo help us figure out the cause, you can visit our official Discord server\nwhere you will find more instructions on how to submit a crash report.\n\nSorry for the inconvenience!";
+	char sigmsg[512];
+	const char *sigttl = "SRB2 Chocolate "VERSIONSTRING" Error";
+	const char *reportmsg = "\n\nPlease make sure to report this error to the SRB2 Chocolate Discord server,\nalong with a crash report file (.RPT file or crash-log.txt), in order to have it fixed in the future.";
 
 	// stop the movie on crash
 	if (moviemode)
@@ -383,62 +384,44 @@ static void I_ReportSignal(int num, int coredumped)
 	switch (num)
 	{
 //	case SIGINT:
-//		sigttl = "SIGINT"
-//		sigmsg = "SRB2 was interrupted prematurely by the user.";
+//		strcat(sigmsg, "SRB2 was interrupted prematurely by the user. (SIGINT)");
 //		break;
-	case SIGILL:
-		sigmsg = "SRB2 has attempted to execute an illegal instruction and needs to close.";
-		signame = "SIGILL"; // illegal instruction - invalid function image
+	case SIGILL: // illegal instruction - invalid function image
+		strcpy(sigmsg, "The game tried to execute an illegal instruction. (SIGILL)");
 		break;
-	case SIGFPE:
-		sigmsg = "SRB2 has encountered a mathematical exception and needs to close.";
-		signame = "SIGFPE"; // mathematical exception
+	case SIGFPE: // mathematical exception
+		strcpy(sigmsg, "The game has encountered a floating-point number error. (SIGFPE)");
 		break;
-	case SIGSEGV:
-		sigmsg = "SRB2 has attempted to access a memory location that it shouldn't and needs to close.";
-		signame = "SIGSEGV"; // segment violation
+	case SIGSEGV: // segment violation
+		// Flint and steel. the nether. i yearned for the mines
+		strcpy(sigmsg, "The game has encountered a generic error. (SIGSEGV)");
 		break;
-//	case SIGTERM:
-//		sigmsg = "SRB2 was terminated by a kill signal.";
-//		sigttl = "SIGTERM"; // Software termination signal from kill
+//	case SIGTERM: // Software termination signal from kill
+//		strcat(sigmsg, "SRB2 was terminated by a kill signal. (SIGTERM)");
 //		break;
-//	case SIGBREAK:
-//		sigmsg = "SRB2 was terminated by a Ctrl-Break sequence.";
-//		sigttl = "SIGBREAK" // Ctrl-Break sequence
+//	case SIGBREAK: // Ctrl-Break sequence
+//		strcat(sigmsg, "SRB2 was terminated by a Ctrl-Break sequence. (SIGBREAK)");
 //		break;
-	case SIGABRT:
-		sigmsg = "SRB2 was terminated by an abort signal.";
-		signame = "SIGABRT"; // abnormal termination triggered by abort call
+	case SIGABRT: // abnormal termination triggered by abort call
+		strcpy(sigmsg, "The game was killed by an abort signal. (SIGABRT)");
 		break;
 	default:
-		sigmsg = "SRB2 was terminated by an unknown signal.";
-
-		sprintf(ttl, "number %d", num);
-		if (coredumped)
-			signame = 0;
-		else
-			signame = ttl;
+		sprintf(sigmsg, "The game was terminated by an unknown signal. (number %d)", num);
 	}
 
 	if (coredumped)
 	{
-		if (signame)
-			sprintf(ttl, "%s (core dumped)", signame);
-		else
-			strcat(ttl, " (core dumped)");
-
-		signame = ttl;
+		strcat(sigmsg, " (core dumped)");
 	}
 
-	strcat(sigttl, signame);
-	I_OutputMsg("%s\n", sigttl);
+	I_OutputMsg("%s\n%s\n", sigttl, sigmsg);
 
 	if (M_CheckParm("-dedicated"))
 		return;
 
 	const SDL_MessageBoxButtonData buttons[] = {
 		{ SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 0,		"OK" },
-		{ 										0, 1,  "Discord" },
+		{ 										0, 1,   "Discord" },
 	};
 
 	const SDL_MessageBoxData messageboxdata = {
@@ -457,7 +440,7 @@ static void I_ReportSignal(int num, int coredumped)
 
 #if SDL_VERSION_ATLEAST(2,0,14)
 	if (buttonid == 1)
-		SDL_OpenURL("https://www.srb2.org/discord");
+		SDL_OpenURL("https://discord.gg/FyPmWWTNCZ");
 #endif
 }
 
@@ -2660,7 +2643,7 @@ void I_Error(const char *error, ...)
 	// on the target system
 	if (!M_CheckParm("-dedicated"))
 		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,
-			"SRB2 "VERSIONSTRING" Error",
+			"SRB2 Chocolate "VERSIONSTRING" Error",
 			buffer, NULL);
 	// Note that SDL_ShowSimpleMessageBox does *not* require SDL to be
 	// initialized at the time, so calling it after SDL_Quit() is

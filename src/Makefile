@@ -260,12 +260,12 @@ opts+=$(debug_opts)
 
 opts+=$(foreach v,$(passthru_opts),$(if $($(v)),-D$(v)))
 
-CXXFLAGS+=-std=c++17 # force c17 for c++ since most vpss run older ubuntu versions with old compilers
+CXXFLAGS+=-std=c++20
 
 opts+=$(WFLAGS) $(CFLAGS)
 cxxopts:=$(opts) $(CXXFLAGS)
 opts+=$(CWFLAGS) # warning flags that shouldnt be passed to c++ compiler
-libs+=$(LDFLAGS) -lstdc++ -lpthread
+libs+=$(LDFLAGS) -static-libstdc++ -lpthread
 asflags:=$(ASFLAGS) -x assembler-with-cpp
 
 cc=$(CC)
@@ -312,7 +312,7 @@ endif
 endif
 endif
 
-LD:=$(CC)
+LD:=$(CXX)
 cc:=$(cc) $(opts)
 cxx:=$(cxx) $(cxxopts)
 ifdef UPX
