@@ -59,6 +59,7 @@
 #endif
 
 #include <time.h>
+#include <signal.h>
 
 #ifdef NETGAME_DEVMODE
 #define CV_RESTRICT CV_NETVAR
