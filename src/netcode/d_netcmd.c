@@ -715,7 +715,7 @@ void D_RegisterClientCommands(void)
 	CV_RegisterVar(&cv_flipcam2);
 	CV_RegisterVar(&cv_movebob);
 
-	COM_AddCommand("runlua", Command_Runlua_f, COM_CLIENT);
+	COM_AddCommand("runlua", Command_Runlua_f, COM_CLIENT|COM_LUA);
 
 	if (dedicated)
 		return;
