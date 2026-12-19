@@ -5100,7 +5100,28 @@ void Command_Runlua_f(void)
 		return;
 	}
 
-	boolean success = LUA_LoadString(COM_Argv(1), strlen(COM_Argv(1)), "loaded-lua");
+	int length = 0;
+	char string[1024];
+
+	string[0] = '\0';
+
+	for (size_t i = 1; i < COM_Argc(); i++)
+	{
+		const char *argument = COM_Argv(i);
+		int arg_length = strlen(argument) + 1;
+
+		if (length + arg_length >= 1024)
+		{
+			break;
+		}
+
+		strcat(string, argument);
+		strcat(string, " ");
+
+		length += arg_length;
+	}
+
+	boolean success = LUA_LoadString(string, length, "loaded-lua");
 
 	if (success)
 		LUA_DoFile(false);
