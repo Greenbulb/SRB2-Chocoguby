@@ -46,5 +46,8 @@ int LUA_BanpyuraLib(lua_State *L)
 {
 	luaL_register(L, "Banpyura", Banpyura);
 
+	lua_pushboolean(L, true);
+	lua_setfield(L, -2, "Chocolate");
+
 	return 0;
 }
