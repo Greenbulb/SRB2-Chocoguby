@@ -395,6 +395,7 @@ static const char *exclude_paths[] = {
 	"models",
 	"movies",
 	"screenshots",
+	"sf2",
 	NULL
 };
 
@@ -1258,7 +1259,7 @@ boolean preparefilemenu(boolean samedepth)
 
 				{
 					for (; ext < NUM_EXT_TABLE; ext++)
-						if (!strcasecmp(exttable[ext]+1, dent->d_name+len-(exttable[ext][0])))
+						if (!strcasecmp(exttable[ext] + 1, dent->d_name + len - (exttable[ext][0])))
 							break; // extension comparison
 
 					if (ext == NUM_EXT_TABLE && !cv_addons_showall.value)
@@ -1266,31 +1267,36 @@ boolean preparefilemenu(boolean samedepth)
 
 					ext += EXT_START; // moving to be appropriate position
 
-					for (i = 0; i < numwadfiles; i++)
+					if (ext >= EXT_LOADSTART)
 					{
-						if (!filenamebuf[i][0])
+						size_t i;
+						for (i = 0; i < numwadfiles; i++)
 						{
-							strncpy(filenamebuf[i], wadfiles[i]->filename, MAX_WADPATH-1);
-							filenamebuf[i][MAX_WADPATH - 1] = '\0';
-							nameonly(filenamebuf[i]);
+							if (!filenamebuf[i][0])
+							{
+								strncpy(filenamebuf[i], wadfiles[i]->filename, MAX_WADPATH - 1);
+								filenamebuf[i][MAX_WADPATH - 1] = '\0';
+								nameonly(filenamebuf[i]);
+							}
+
+							if (strcmp(dent->d_name, filenamebuf[i]))
+								continue;
+
+							if (cv_addons_md5.value && !checkfilemd5(menupath, wadfiles[i]->md5sum))
+								continue;
+
+							ext |= EXT_LOADED;
 						}
-
-						if (strcmp(dent->d_name, filenamebuf[i]))
-							continue;
-						if (cv_addons_md5.value && !checkfilemd5(menupath, wadfiles[i]->md5sum))
-							continue;
-
-						ext |= EXT_LOADED;
 					}
-				}
-				else if (ext == EXT_TXT)
-				{
-					if (!strncmp(dent->d_name, "log-", 4) || !strcmp(dent->d_name, "errorlog.txt"))
+					else if (ext == EXT_TXT)
+					{
+						if (!strncmp(dent->d_name, "log-", 4) || !strcmp(dent->d_name, "errorlog.txt"))
+							ext |= EXT_LOADED;
+					}
+
+					if (!strcmp(dent->d_name, configfile))
 						ext |= EXT_LOADED;
 				}
-
-				if (!strcmp(dent->d_name, configfile))
-					ext |= EXT_LOADED;
 
 				folder = 0;
 			}
