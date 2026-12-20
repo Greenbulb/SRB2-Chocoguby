@@ -179,13 +179,13 @@ void LUA_RenderTimers(void)
 	};
 
 	{
-		double cum = 0.0;
+		double cumulative = 0.0;
 
 		for (auto it = g_tic_timers.begin(); it != g_tic_timers.end(); ++it)
 		{
 			auto& [key, timer] = *it;
 
-			cum += timer.avg.time;
+			cumulative += timer.avg.time;
 
 			if (timer.avg.time > 0.0)
 			{
@@ -193,16 +193,16 @@ void LUA_RenderTimers(void)
 			}
 		}
 
-		//Draw tally = row.flags(color_flag(cum * 1'000'000.0));
-		V_DrawSmallString(0, kRowHeight, V_MONOSPACE | V_ALLOWLOWERCASE | color_flag(cum * 1'000'000.0),
-			std::format("{:8.2f} us - TOTAL", cum * 1'000'000.0).c_str());
+		//Draw tally = row.flags(color_flag(cumulative * 1'000'000.0));
+		V_DrawSmallString(0, kRowHeight, V_MONOSPACE | V_ALLOWLOWERCASE | color_flag(cumulative * 1'000'000.0),
+			std::format("{:8.2f} us - TOTAL", cumulative * 1'000'000.0).c_str());
 
-		/*tally.text("{:8.2f} us - TOTAL", cum * 1'000'000.0);
-		tally.y(kRowHeight).text("{:8.2f} ms", cum * 1000.0);
+		/*tally.text("{:8.2f} us - TOTAL", cumulative * 1'000'000.0);
+		tally.y(kRowHeight).text("{:8.2f} ms", cumulative * 1000.0);
 		tally.y(kRowHeight * 2).text(
 			"{:8.2f}% overhead ({:.2f} / {:.2f}) <-- not counting rendering time",
-			(cum / g_avg_tic_time) * 100.0,
-			cum * TICRATE,
+			(cumulative / g_avg_tic_time) * 100.0,
+			cumulative * TICRATE,
 			g_avg_tic_time * TICRATE
 		);
 
@@ -210,16 +210,16 @@ void LUA_RenderTimers(void)
 
 		kRowHeight += 4;
 
-		V_DrawSmallString(0, kRowHeight, V_MONOSPACE | V_ALLOWLOWERCASE | color_flag(cum * 1'000'000.0),
-			std::format("{:8.2f} ms", cum * 1000.0).c_str());
+		V_DrawSmallString(0, kRowHeight, V_MONOSPACE | V_ALLOWLOWERCASE | color_flag(cumulative * 1'000'000.0),
+			std::format("{:8.2f} ms", cumulative * 1000.0).c_str());
 
 		kRowHeight += 4;
 
-		V_DrawSmallString(0, kRowHeight, V_MONOSPACE | V_ALLOWLOWERCASE | color_flag(cum * 1'000'000.0),
+		V_DrawSmallString(0, kRowHeight, V_MONOSPACE | V_ALLOWLOWERCASE | color_flag(cumulative * 1'000'000.0),
 			std::format(
 				"{:8.2f}% overhead ({:.2f} / {:.2f}) <-- not counting rendering time",
-				(cum / g_avg_tic_time) * 100.0,
-				cum * TICRATE,
+				(cumulative / g_avg_tic_time) * 100.0,
+				cumulative * TICRATE,
 				g_avg_tic_time * TICRATE
 			).c_str());
 
