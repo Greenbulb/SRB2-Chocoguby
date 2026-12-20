@@ -1270,6 +1270,10 @@ boolean preparefilemenu(boolean samedepth)
 					if (ext >= EXT_LOADSTART)
 					{
 						size_t i;
+
+						if (filenamebuf == NULL)
+							filenamebuf = calloc(numwadfiles, sizeof(char) * MAX_WADPATH);
+
 						for (i = 0; i < numwadfiles; i++)
 						{
 							if (!filenamebuf[i][0])
